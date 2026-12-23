@@ -1,6 +1,6 @@
 {
   "name": "peisar-encre",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Encre utilities for Bagan SSG",
   "files": [
     "README.md",
