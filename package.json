@@ -15,7 +15,8 @@
     "access": "public"
   },
   "scripts": {
-    "npm:dir": "napi create-npm-dirs --config-path napi.config.json"
+    "npm:dir": "napi create-npm-dirs --config-path napi.config.json",
+    "build": "bash scripts/build.sh"
   },
   "repository": {
     "type": "git",
