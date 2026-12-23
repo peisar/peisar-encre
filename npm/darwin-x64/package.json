@@ -1,0 +1,27 @@
+{
+  "name": "@peisar/peisar-encre-darwin-x64",
+  "version": "0.0.1",
+  "cpu": [
+    "x64"
+  ],
+  "main": "peisar-encre.darwin-x64.node",
+  "files": [
+    "peisar-encre.darwin-x64.node"
+  ],
+  "description": "Encre utilities for Bagan SSG",
+  "keywords": [],
+  "homepage": "https://github.com/phothinmg/peisar-encre#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phothinmg/peisar-encre.git"
+  },
+  "bugs": {
+    "url": "https://github.com/phothinmg/peisar-encre/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "os": [
+    "darwin"
+  ]
+}

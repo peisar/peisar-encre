@@ -1,0 +1,27 @@
+{
+  "name": "@peisar/peisar-encre-win32-x64-msvc",
+  "version": "0.0.1",
+  "cpu": [
+    "x64"
+  ],
+  "main": "peisar-encre.win32-x64-msvc.node",
+  "files": [
+    "peisar-encre.win32-x64-msvc.node"
+  ],
+  "description": "Encre utilities for Bagan SSG",
+  "keywords": [],
+  "homepage": "https://github.com/phothinmg/peisar-encre#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phothinmg/peisar-encre.git"
+  },
+  "bugs": {
+    "url": "https://github.com/phothinmg/peisar-encre/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "os": [
+    "win32"
+  ]
+}

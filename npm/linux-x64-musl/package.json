@@ -1,0 +1,30 @@
+{
+  "name": "@peisar/peisar-encre-linux-x64-musl",
+  "version": "0.0.1",
+  "cpu": [
+    "x64"
+  ],
+  "main": "peisar-encre.linux-x64-musl.node",
+  "files": [
+    "peisar-encre.linux-x64-musl.node"
+  ],
+  "description": "Encre utilities for Bagan SSG",
+  "keywords": [],
+  "homepage": "https://github.com/phothinmg/peisar-encre#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phothinmg/peisar-encre.git"
+  },
+  "bugs": {
+    "url": "https://github.com/phothinmg/peisar-encre/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "os": [
+    "linux"
+  ],
+  "libc": [
+    "musl"
+  ]
+}

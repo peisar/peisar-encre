@@ -1,21 +1,32 @@
 {
   "name": "peisar-encre",
   "version": "0.0.1",
-  "description": "CSS utilities for Bagan SSG",
+  "description": "Encre utilities for Bagan SSG",
+  "files": [
+    "README.md",
+    "LICENSE",
+    "index.js",
+    "index.d.ts",
+    "package.json"
+  ],
   "main": "index.js",
+  "types": "index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "npm:dir": "napi create-npm-dirs --config-path napi.config.json"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/baganjs/style-loader.git"
+    "url": "git+https://github.com/phothinmg/peisar-encre.git"
   },
   "keywords": [],
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/baganjs/style-loader/issues"
+    "url": "https://github.com/phothinmg/peisar-encre/issues"
   },
-  "homepage": "https://github.com/baganjs/style-loader#readme",
+  "homepage": "https://github.com/phothinmg/peisar-encre#readme",
   "devDependencies": {
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",

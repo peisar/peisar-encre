@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
-BINARY_FILE="peisar-css.linux-x64-gnu.node"
+BINARY_FILE="peisar-encre.linux-x64-gnu.node"
 
 npx napi build --platform  --config-path napi.config.json
 
