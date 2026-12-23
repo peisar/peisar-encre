@@ -1,3 +1,12 @@
 {
-  "cSpell.words": ["cdylib", "emnapi", "encre", "napi", "rlib"]
+  "cSpell.words": [
+    "cdylib",
+    "emnapi",
+    "encre",
+    "lightningcss",
+    "msvc",
+    "napi",
+    "rlib",
+    "safelist"
+  ]
 }

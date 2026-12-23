@@ -1,6 +1,6 @@
 {
-  "binaryName": "style-loader",
-  "packageName": "@bagandev/style-loader",
+  "binaryName": "peisar-encre",
+  "packageName": "@peisar/peisar-encre",
   "targets": [
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",

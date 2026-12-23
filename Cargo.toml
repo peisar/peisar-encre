@@ -12,6 +12,8 @@ serde_json = "1.0"
 encre-css = "0.21.1"
 encre-css-typography = "0.7.1"
 toml = "0.9.2"
+lightningcss = { version = "1.0.0-alpha.72",  features = ["sourcemap"] }
+parcel_sourcemap = { version = "2.1.1", features = ["json"] }
 
 [build-dependencies]
 napi-build = "2"

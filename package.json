@@ -1,10 +1,10 @@
 {
   "name": "peisar-encre",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "description": "CSS utilities for Bagan SSG",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "npm:dir": "napi create-npm-dirs --config-path napi.config.json"
   },
   "repository": {
     "type": "git",
