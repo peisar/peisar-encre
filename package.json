@@ -1,0 +1,27 @@
+{
+  "name": "peisar-encre",
+  "version": "1.0.0",
+  "description": "CSS utilities for Bagan SSG",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baganjs/style-loader.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/baganjs/style-loader/issues"
+  },
+  "homepage": "https://github.com/baganjs/style-loader#readme",
+  "devDependencies": {
+    "@emnapi/core": "^1.11.3",
+    "@emnapi/runtime": "^1.11.3",
+    "@napi-rs/cli": "^3.12.0",
+    "emnapi": "^1.11.3",
+    "oxfmt": "^0.76.0",
+    "oxlint": "^1.91.0"
+  }
+}
