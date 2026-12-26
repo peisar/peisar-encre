@@ -248,8 +248,6 @@ pub fn generate_encre_config(options: Option<EncreConfig>) -> Result<encre_css::
             }
         }
     }
-    // Toggle official plugins
-    encre_css_typography::register(&mut config);
     Ok(config)
 }
 
