@@ -1,7 +1,7 @@
 use crate::config::{EncreConfig, generate_encre_config};
 use crate::minify::minify;
 use crate::source_map::source_map;
-use encre_css::Config;
+use encre_css::{Config, config::DarkMode};
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use std::collections::HashSet;
@@ -22,6 +22,7 @@ pub struct CompileOptions {
     pub minify: Option<bool>,
     /// Whether to generate a source map. Defaults to `false`.
     pub source_map: Option<bool>,
+    pub use_typography_plugin: Option<bool>,
     /// Source filename recorded in the source map.
     pub filename: Option<String>,
 }
@@ -31,6 +32,7 @@ impl Default for CompileOptions {
         Self {
             minify: Some(false),
             source_map: Some(false),
+            use_typography_plugin: Some(false),
             filename: None,
         }
     }
@@ -66,11 +68,15 @@ impl EncreCompiler {
         sources: Vec<String>,
         options: Option<CompileOptions>,
     ) -> Result<CompileResult> {
-        let config = self.config.clone();
+        let mut config = self.config.clone();
         let compile_opts = options.unwrap_or(CompileOptions::default());
         tokio::task::spawn_blocking(move || {
             // Deduplicate identical HTML strings, then let encre-css deduplicate all utility classes
             let unique_sources: HashSet<&str> = sources.iter().map(String::as_str).collect();
+            if compile_opts.use_typography_plugin.unwrap_or_default() {
+                config.theme.dark_mode = DarkMode::new_class(".dark");
+                encre_css_typography::register(&mut config);
+            }
             let raw_css = encre_css::generate(unique_sources, &config);
             let css = if compile_opts.minify.unwrap_or(false) {
                 minify(raw_css)?
@@ -105,6 +111,7 @@ mod tests {
                 Some(CompileOptions {
                     minify: Some(true),
                     source_map: Some(false),
+                    use_typography_plugin: Some(false),
                     filename: None,
                 }),
             ))
