@@ -66,8 +66,7 @@ impl EncreCompiler {
         sources: Vec<String>,
         options: Option<CompileOptions>,
     ) -> Result<CompileResult> {
-        let mut config = self.config.clone();
-        encre_css_typography::register(&mut config);
+        let config = self.config.clone();
         let compile_opts = options.unwrap_or(CompileOptions::default());
         tokio::task::spawn_blocking(move || {
             // Deduplicate identical HTML strings, then let encre-css deduplicate all utility classes

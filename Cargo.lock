@@ -246,15 +246,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "encre-css-typography"
-version = "0.7.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1523e8bb20204da303953c88d8fb6e293cceb6459c5b081b3f16219acf224264"
-dependencies = [
- "encre-css",
-]
-
-[[package]]
 name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -689,7 +680,6 @@ name = "peisar-encre"
 version = "0.1.0"
 dependencies = [
  "encre-css",
- "encre-css-typography",
  "lightningcss",
  "napi",
  "napi-build",
