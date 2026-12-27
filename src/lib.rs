@@ -14,3 +14,4 @@ pub mod encre;
 pub mod minify;
 /// Source map generation.
 pub mod source_map;
+pub mod typo;

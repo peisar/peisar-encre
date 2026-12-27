@@ -1,3 +1,4 @@
+use crate::typo;
 use encre_css::Preflight;
 use encre_css::config::DarkMode;
 use napi::bindgen_prelude::*;
@@ -7,78 +8,90 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 
 #[napi(object)]
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-/// Configuration accepted by the Encre compiler.
-pub struct EncreConfig {
-    /// Utility classes to always include in generated CSS.
-    #[serde(default = "default_vec")]
-    pub safe_list: Vec<String>,
-    /// Theme values used to generate variants and utility colors.
-    #[serde(default = "default_encre_theme")]
-    pub theme: EncreTheme,
-    /// Preflight reset behavior; omitted values use the full default reset.
-    pub pre_flight: Option<EncrePreFlight>,
-    /// Shortcut name-to-class mappings.
-    #[serde(default = "default_vec_hash_map")]
-    pub shortcuts: Vec<HashMap<String, String>>,
-    /// Layer name-to-order mappings.
-    #[serde(default = "default_vec_hash_map")]
-    pub layers: Vec<HashMap<String, i8>>,
-    /// Additional Encre configuration tables, represented as JSON objects.
-    #[serde(default = "default_vec_hash_map")]
-    pub extras: Vec<HashMap<String, serde_json::Value>>,
-    /// Maximum recursive shortcut expansion depth. Defaults to 5.
-    #[serde(default = "default_max_shortcut_depth")]
-    pub max_shortcut_depth: i32,
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PluginsOptions {
+    pub typography: Option<bool>,
+}
+
+impl Default for PluginsOptions {
+    fn default() -> Self {
+        Self {
+            typography: Some(false),
+        }
+    }
 }
 
 #[napi(object)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+/// Configuration accepted by the Encre compiler.
+pub struct EncreConfig {
+    /// Utility classes to always include in generated CSS.
+    pub safe_list: Option<Vec<String>>,
+    /// Theme values used to generate variants and utility colors.
+    pub theme: Option<EncreTheme>,
+    /// Preflight reset behavior; omitted values use the full default reset.
+    pub pre_flight: Option<EncrePreFlight>,
+    /// Shortcut name-to-class mappings.
+    pub shortcuts: Option<Vec<HashMap<String, String>>>,
+    /// Layer name-to-order mappings.
+    pub layers: Option<Vec<HashMap<String, i8>>>,
+    /// Additional Encre configuration tables, represented as JSON objects.
+    pub extras: Option<Vec<HashMap<String, serde_json::Value>>>,
+    /// Maximum recursive shortcut expansion depth. Defaults to 5.
+    pub max_shortcut_depth: Option<i32>,
+    pub plugins: Option<PluginsOptions>,
+}
+
+impl Default for EncreConfig {
+    fn default() -> Self {
+        Self {
+            safe_list: Some(Vec::new()),
+            theme: Some(EncreTheme::default()),
+            pre_flight: Some(EncrePreFlight::Full {
+                font_feature_settings_sans: None,
+                font_variation_settings_sans: None,
+                font_feature_settings_mono: None,
+                font_variation_settings_mono: None,
+                font_family_sans: None,
+                font_family_mono: None,
+            }),
+            shortcuts: Some(Vec::new()),
+            layers: Some(Vec::new()),
+            extras: Some(Vec::new()),
+            max_shortcut_depth: Some(5),
+            plugins: Some(PluginsOptions::default()),
+        }
+    }
+}
+
+#[napi(object)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 /// Theme customization supported by [`EncreConfig`].
 pub struct EncreTheme {
     /// Dark-mode variant: `"media"` or a class selector.
-    #[serde(default = "default_dark_mode")]
-    pub dark_mode: String,
+    pub dark_mode: Option<String>,
     /// Responsive breakpoint mappings.
-    #[serde(default = "default_vec_hash_map")]
-    pub screens: Vec<HashMap<String, String>>,
+    pub screens: Option<Vec<HashMap<String, String>>>,
     /// Container breakpoint mappings.
-    #[serde(default = "default_vec_hash_map")]
-    pub containers: Vec<HashMap<String, String>>,
+    pub containers: Option<Vec<HashMap<String, String>>>,
     /// Named color mappings.
-    #[serde(default = "default_vec_hash_map")]
-    pub colors: Vec<HashMap<String, String>>,
+    pub colors: Option<Vec<HashMap<String, String>>>,
     /// ARIA attribute variant mappings.
-    #[serde(default = "default_vec_hash_map")]
-    pub aria: Vec<HashMap<String, String>>,
+    pub aria: Option<Vec<HashMap<String, String>>>,
 }
 
 impl Default for EncreTheme {
     fn default() -> Self {
         Self {
-            dark_mode: default_dark_mode(),
-            screens: Vec::new(),
-            containers: Vec::new(),
-            colors: Vec::new(),
-            aria: Vec::new(),
+            dark_mode: Some("media".to_string()),
+            screens: Some(Vec::new()),
+            containers: Some(Vec::new()),
+            colors: Some(Vec::new()),
+            aria: Some(Vec::new()),
         }
     }
-}
-
-fn default_dark_mode() -> String {
-    "media".to_string()
-}
-fn default_vec_hash_map<K, V>() -> Vec<HashMap<K, V>> {
-    Vec::new()
-}
-fn default_vec<K>() -> Vec<K> {
-    Vec::new()
-}
-fn default_max_shortcut_depth() -> i32 {
-    5
-}
-fn default_encre_theme() -> EncreTheme {
-    EncreTheme::default()
 }
 
 // -------------------
@@ -114,30 +127,26 @@ impl EncreTheme {
     /// Convert this theme into the corresponding Encre CSS theme.
     pub fn get_encre_config(&self) -> Result<encre_css::config::Theme> {
         let mut encre_theme = encre_css::Config::default().theme;
-        encre_theme.dark_mode = if self.dark_mode == "media" {
+        encre_theme.dark_mode = if self.dark_mode.as_deref().unwrap_or("media") == "media" {
             DarkMode::Media
         } else {
-            DarkMode::new_class(Cow::Owned(self.dark_mode.to_owned()))
+            DarkMode::new_class(Cow::Owned(
+                self.dark_mode.as_deref().unwrap_or("media").to_owned(),
+            ))
         };
-        if !self.screens.is_empty() {
-            for screen in &self.screens {
-                for (key, value) in screen {
-                    encre_theme.screens.add(key.clone(), value.clone());
-                }
+        for screen in self.screens.iter().flatten() {
+            for (key, value) in screen {
+                encre_theme.screens.add(key.clone(), value.clone());
             }
         }
-        if !self.aria.is_empty() {
-            for screen in &self.aria {
-                for (key, value) in screen {
-                    encre_theme.aria.add(key.clone(), value.clone());
-                }
+        for aria in self.aria.iter().flatten() {
+            for (key, value) in aria {
+                encre_theme.aria.add(key.clone(), value.clone());
             }
         }
-        if !self.colors.is_empty() {
-            for color in &self.colors {
-                for (key, value) in color {
-                    encre_theme.colors.add(key.clone(), value.clone());
-                }
+        for color in self.colors.iter().flatten() {
+            for (key, value) in color {
+                encre_theme.colors.add(key.clone(), value.clone());
             }
         }
         Ok(encre_theme)
@@ -203,37 +212,38 @@ pub fn generate_encre_config(options: Option<EncreConfig>) -> Result<encre_css::
             font_family_mono: None,
         };
         let pf = options.pre_flight.as_ref().unwrap_or(&default_pf);
+        let default_theme = EncreTheme::default();
+        let theme = options.theme.as_ref().unwrap_or(&default_theme);
         // 1. Pre Flight
         config.preflight = pf
             .get_encre_config()
             .map_err(|e| Error::from_reason(format!("Failed to parse preflight config: {e}")))?;
         // 2. Theme
-        config.theme = options
-            .theme
+        config.theme = theme
             .get_encre_config()
             .map_err(|e| Error::from_reason(format!("Failed to parse theme config: {e}")))?;
         // 3. Safe Lists
-        for list in &options.safe_list {
+        for list in options.safe_list.iter().flatten() {
             config.safelist.add(Cow::Owned(list.clone()));
         }
         // 4. Layers
-        for layer in &options.layers {
+        for layer in options.layers.iter().flatten() {
             for (key, value) in layer {
                 config.layers.add(key.clone(), *value);
             }
         }
         // 5. Shortcuts
-        for shortcut in &options.shortcuts {
+        for shortcut in options.shortcuts.iter().flatten() {
             for (key, value) in shortcut {
                 config.shortcuts.add(key.clone(), value.clone());
             }
         }
         // 6. Max Shortcut Depth
-        let val = usize::try_from(options.max_shortcut_depth)
+        let val = usize::try_from(options.max_shortcut_depth.unwrap_or(5))
             .map_err(|_| Error::from_reason("Max Shortcut Depth must be non-negative"))?;
         config.max_shortcut_depth = encre_css::config::MaxShortcutDepth::new(val);
         // 7. Extras
-        for extra in &options.extras {
+        for extra in options.extras.iter().flatten() {
             for (key, value) in extra {
                 let json_str = serde_json::to_string(&value).map_err(|e| {
                     Error::from_reason(format!("Failed to serialize extra '{key}': {e}"))
@@ -247,7 +257,13 @@ pub fn generate_encre_config(options: Option<EncreConfig>) -> Result<encre_css::
                     .add(key.clone(), toml::Value::Table(toml_table));
             }
         }
+        let encre_plugins = options.plugins.unwrap_or_default();
+        // plugin call point
+        if encre_plugins.typography.unwrap() {
+            typo::register(&mut config);
+        }
     }
+
     Ok(config)
 }
 
@@ -259,12 +275,12 @@ mod tests {
     fn deserialized_config_uses_documented_defaults() {
         let config: EncreConfig = serde_json::from_str("{}").expect("default config");
 
-        assert_eq!(config.safe_list, Vec::<String>::new());
-        assert_eq!(config.theme.dark_mode, "media");
-        assert_eq!(config.max_shortcut_depth, 5);
-        assert!(config.shortcuts.is_empty());
-        assert!(config.layers.is_empty());
-        assert!(config.extras.is_empty());
+        assert_eq!(config.safe_list, Some(Vec::<String>::new()));
+        assert_eq!(config.theme.unwrap().dark_mode.as_deref(), Some("media"));
+        assert_eq!(config.max_shortcut_depth, Some(5));
+        assert_eq!(config.shortcuts, Some(Vec::new()));
+        assert_eq!(config.layers, Some(Vec::new()));
+        assert_eq!(config.extras, Some(Vec::new()));
     }
 
     #[test]
@@ -304,7 +320,7 @@ mod tests {
     #[test]
     fn negative_shortcut_depth_is_rejected() {
         let options = EncreConfig {
-            max_shortcut_depth: -1,
+            max_shortcut_depth: Some(-1),
             ..EncreConfig::default()
         };
 
@@ -315,10 +331,10 @@ mod tests {
     #[test]
     fn extras_must_be_json_objects() {
         let options = EncreConfig {
-            extras: vec![HashMap::from([(
+            extras: Some(vec![HashMap::from([(
                 "custom".to_string(),
                 serde_json::json!("not a table"),
-            )])],
+            )])]),
             ..EncreConfig::default()
         };
 
