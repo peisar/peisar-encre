@@ -70,13 +70,13 @@ impl EncreCompiler {
     ) -> Result<CompileResult> {
         let mut config = self.config.clone();
         let compile_opts = options.unwrap_or(CompileOptions::default());
+        if compile_opts.use_typography_plugin.unwrap_or_default() {
+            config.theme.dark_mode = DarkMode::new_class(".dark");
+            encre_css_typography::register(&mut config);
+        }
         tokio::task::spawn_blocking(move || {
             // Deduplicate identical HTML strings, then let encre-css deduplicate all utility classes
             let unique_sources: HashSet<&str> = sources.iter().map(String::as_str).collect();
-            if compile_opts.use_typography_plugin.unwrap_or_default() {
-                config.theme.dark_mode = DarkMode::new_class(".dark");
-                encre_css_typography::register(&mut config);
-            }
             let raw_css = encre_css::generate(unique_sources, &config);
             let css = if compile_opts.minify.unwrap_or(false) {
                 minify(raw_css)?
